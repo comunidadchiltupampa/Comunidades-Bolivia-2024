@@ -1,1 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comunidades Bolivia 2024</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #e5e5e5; margin: 0; padding: 20px; }
+    h1 { color: #10b981; font-size: 1.5rem; margin-bottom: 15px; }
+    input { width: 100%; max-width: 400px; padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 15px; }
+    .table-box { overflow-x: auto; border: 1px solid #2a2a2a; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid #262626; }
+    th { background: #1a1a1a; color: #10b981; position: sticky; top: 0; }
+    tr:hover { background: #1c1c1c; }
+    #estado { color: #a3a3a3; margin-bottom: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Comunidades Bolivia 2024</h1>
+  <input type="text" id="buscador" placeholder="Buscar comunidad, municipio o dato...">
+  <div id="estado">Cargando datos...</div>
+  <div class="table-box"><table id="tabla"></table></div>
 
+  <script>
+    let filas = [];
+    Papa.parse("Comunidades%20Bolivia%202024.csv", {
+      download: true,
+      skipEmptyLines: true,
+      complete: function(res) {
+        filas = res.data;
+        document.getElementById("estado").textContent = "Total de registros: " + (filas.length - 1);
+        dibujarTabla(filas);
+      },
+      error: function() {
+        document.getElementById("estado").textContent = "Error al cargar el archivo CSV.";
+      }
+    });
+
+    function dibujarTabla(datos) {
+      const tabla = document.getElementById("tabla");
+      tabla.innerHTML = "";
+      datos.forEach((fila, i) => {
+        const tr = document.createElement("tr");
+        fila.forEach(celda => {
+          const el = document.createElement(i === 0 ? "th" : "td");
+          el.textContent = celda;
+          tr.appendChild(el);
+        });
+        tabla.appendChild(tr);
+      });
+    }
+
+    document.getElementById("buscador").addEventListener("input", function(e) {
+      const texto = e.target.value.toLowerCase();
+      const filtradas = filas.filter((fila, i) => i === 0 || fila.some(c => c.toLowerCase().includes(texto)));
+      dibujarTabla(filtradas);
+    });
+  </script>
+</body>
+</html>
